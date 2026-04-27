@@ -1,0 +1,24 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: plant_postgres
+    restart: always
+    environment:
+      POSTGRES_DB: plant_db
+      POSTGRES_USER: plant_user
+      POSTGRES_PASSWORD: plant_pass
+    ports:
+      - "5438:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U plant_user -d plant_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+
