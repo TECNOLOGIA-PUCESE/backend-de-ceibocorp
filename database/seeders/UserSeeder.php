@@ -21,7 +21,7 @@ class UserSeeder extends Seeder
                 'last_name'       => 'Principal',
                 'id_card'         => '0000000001',
                 'address'         => 'Sede principal, Unión',
-                'email'           => 'superadmin@plantinventory.com',
+                'email'           => 'superadmin@ceibocorp.com',
                 'password'        => bcrypt('password'),
                 'role_id'         => $roleIds['super_admin'],
                 'headquarter_id'  => $hqIds['Sede Unión'],
@@ -33,7 +33,7 @@ class UserSeeder extends Seeder
                 'last_name'       => 'Union',
                 'id_card'         => '0000000002',
                 'address'         => 'Sede principal, Unión',
-                'email'           => 'admin@plantinventory.com',
+                'email'           => 'admin@ceibocorp.com',
                 'password'        => bcrypt('password'),
                 'role_id'         => $roleIds['admin'],
                 'headquarter_id'  => $hqIds['Sede Unión'],
@@ -45,7 +45,7 @@ class UserSeeder extends Seeder
                 'last_name'       => 'Union',
                 'id_card'         => '0000000003',
                 'address'         => 'Sede principal, Unión',
-                'email'           => 'bodeguero@plantinventory.com',
+                'email'           => 'bodeguero@ceibocorp.com',
                 'password'        => bcrypt('password'),
                 'role_id'         => $roleIds['bodeguero'],
                 'headquarter_id'  => $hqIds['Sede Unión'],
@@ -57,7 +57,7 @@ class UserSeeder extends Seeder
                 'last_name'       => 'Esmeraldas',
                 'id_card'         => '0000000004',
                 'address'         => 'Av. Principal, Esmeraldas',
-                'email'           => 'admin.esmeraldas@plantinventory.com',
+                'email'           => 'admin.esmeraldas@ceibocorp.com',
                 'password'        => bcrypt('password'),
                 'role_id'         => $roleIds['admin'],
                 'headquarter_id'  => $hqIds['Sede Esmeraldas'],
@@ -69,7 +69,7 @@ class UserSeeder extends Seeder
                 'last_name'       => 'Esmeraldas',
                 'id_card'         => '0000000005',
                 'address'         => 'Av. Principal, Esmeraldas',
-                'email'           => 'bodeguero.esmeraldas@plantinventory.com',
+                'email'           => 'bodeguero.esmeraldas@ceibocorp.com',
                 'password'        => bcrypt('password'),
                 'role_id'         => $roleIds['bodeguero'],
                 'headquarter_id'  => $hqIds['Sede Esmeraldas'],
@@ -81,7 +81,7 @@ class UserSeeder extends Seeder
                 'last_name'       => 'Quinindé',
                 'id_card'         => '0000000006',
                 'address'         => 'Calle Central, Quinindé',
-                'email'           => 'admin.quininde@plantinventory.com',
+                'email'           => 'admin.quininde@ceibocorp.com',
                 'password'        => bcrypt('password'),
                 'role_id'         => $roleIds['admin'],
                 'headquarter_id'  => $hqIds['Sede Quinindé'],
@@ -93,7 +93,7 @@ class UserSeeder extends Seeder
                 'last_name'       => 'Quinindé',
                 'id_card'         => '0000000007',
                 'address'         => 'Calle Central, Quinindé',
-                'email'           => 'bodeguero.quininde@plantinventory.com',
+                'email'           => 'bodeguero.quininde@ceibocorp.com',
                 'password'        => bcrypt('password'),
                 'role_id'         => $roleIds['bodeguero'],
                 'headquarter_id'  => $hqIds['Sede Quinindé'],
@@ -103,7 +103,7 @@ class UserSeeder extends Seeder
         ];
 
         foreach ($users as $user) {
-            User::firstOrCreate(['email' => $user['email']], $user);
+            User::updateOrCreate(['id_card' => $user['id_card']], $user);
         }
     }
 }
