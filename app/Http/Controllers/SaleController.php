@@ -114,7 +114,7 @@ class SaleController extends Controller
                     ->lockForUpdate()
                     ->first();
 
-                if (!$stock || $stock->quantity < $detail['quantity']) {
+                if (!$stock || $stock->sellable_quantity < $detail['quantity']) {
                     abort(422, "Stock insuficiente para plant_size_id {$detail['plant_size_id']}");
                 }
 
@@ -183,6 +183,7 @@ class SaleController extends Controller
                     \App\Models\StockMovement::create([
                         'stock_id'        => $stock->id,
                         'user_id'         => $auth->id,
+                        'sale_id'         => $sale->id,
                         'type'            => 'entry',
                         'quantity'        => $detail->quantity,
                         'quantity_before' => $quantityBefore,

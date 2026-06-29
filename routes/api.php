@@ -39,7 +39,7 @@ Route::middleware('auth.custom')->group(function () {
     Route::apiResource('categories',  CategoryController::class);
     Route::apiResource('plant-sizes', PlantSizeController::class);
     Route::apiResource('stocks',      StockController::class);
-    Route::apiResource('sales',       SaleController::class);
+    Route::apiResource('sales',       SaleController::class)->except(['update']);
 
     Route::apiResource('headquarters', HeadquarterController::class);
     Route::get('headquarters/{headquarter}/stocks', [StockController::class,  'indexByHeadquarter']);
