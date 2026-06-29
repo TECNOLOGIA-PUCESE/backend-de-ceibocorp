@@ -74,8 +74,8 @@ class SaleController extends Controller
             ]);
         } else {
             // Valores por defecto para Consumidor Final en Retail
-            $validated['customer_name'] = $validated['customer_name'] ?: 'Consumidor Final';
-            $validated['customer_id_card'] = $validated['customer_id_card'] ?: '9999999999';
+            $validated['customer_name'] = $validated['customer_name'] ?? 'Consumidor Final';
+            $validated['customer_id_card'] = $validated['customer_id_card'] ?? '9999999999';
         }
 
         $headquarterId = $auth->isSuperAdmin()
@@ -191,6 +191,8 @@ class SaleController extends Controller
                         'reason'          => "Anulación Venta #{$sale->id}",
                         'description'     => "Reposición de stock por venta anulada. Razón: {$validated['deleted_reason']}",
                     ]);
+
+                    app(\App\Services\AlertService::class)->evaluate($stock->fresh());
                 }
             }
 
