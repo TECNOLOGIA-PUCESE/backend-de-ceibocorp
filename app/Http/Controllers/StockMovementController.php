@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Stock;
 use App\Models\StockMovement;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use App\Services\AlertService;
 use App\Traits\Paginatable;
 
@@ -87,35 +88,40 @@ class StockMovementController extends Controller
             return response()->json(['message' => 'No autorizado — solo puedes registrar movimientos de tu sede'], 403);
         }
 
-        $quantityBefore = $stock->quantity;
+        $movement = DB::transaction(function () use ($validated, $auth, $stock) {
+            $stock = Stock::where('id', $stock->id)->lockForUpdate()->first();
 
-        if ($validated['type'] === 'entry') {
-            $quantityAfter = $quantityBefore + $validated['quantity'];
-        } elseif (in_array($validated['type'], ['exit', 'waste'])) {
-            if ($validated['quantity'] > $quantityBefore) {
-                return response()->json([
-                    'message' => 'Stock insuficiente. available: ' . $quantityBefore
-                ], 422);
+            $quantityBefore = $stock->quantity;
+
+            if ($validated['type'] === 'entry') {
+                $quantityAfter = $quantityBefore + $validated['quantity'];
+            } elseif (in_array($validated['type'], ['exit', 'waste'])) {
+                if ($validated['quantity'] > $quantityBefore) {
+                    abort(422, 'Stock insuficiente. available: ' . $quantityBefore);
+                }
+                $quantityAfter = $quantityBefore - $validated['quantity'];
+            } else {
+                $quantityAfter = $validated['quantity'];
             }
-            $quantityAfter = $quantityBefore - $validated['quantity'];
-        } else {
-            $quantityAfter = $validated['quantity'];
-        }
 
-        $stock->update(['quantity' => $quantityAfter]);
+            $stock->update(['quantity' => $quantityAfter]);
 
-        $movement = StockMovement::create([
-            'stock_id'        => $stock->id,
-            'user_id'         => $auth->id,
-            'type'            => $validated['type'],
-            'quantity'        => $validated['quantity'],
-            'quantity_before' => $quantityBefore,
-            'quantity_after'  => $quantityAfter,
-            'supplier'        => $validated['supplier'] ?? null,
-            'reason'          => $validated['reason'] ?? null,
-            'description'     => $validated['description'] ?? null,
-        ]);
-        app(AlertService::class)->evaluate($stock->fresh());
+            $movement = StockMovement::create([
+                'stock_id'        => $stock->id,
+                'user_id'         => $auth->id,
+                'type'            => $validated['type'],
+                'quantity'        => $validated['quantity'],
+                'quantity_before' => $quantityBefore,
+                'quantity_after'  => $quantityAfter,
+                'supplier'        => $validated['supplier'] ?? null,
+                'reason'          => $validated['reason'] ?? null,
+                'description'     => $validated['description'] ?? null,
+            ]);
+
+            app(AlertService::class)->evaluate($stock->fresh());
+
+            return $movement;
+        });
 
         return response()->json($movement->load('user:id,name'), 201);
     }

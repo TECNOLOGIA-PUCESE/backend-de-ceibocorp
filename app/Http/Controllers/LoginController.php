@@ -39,6 +39,11 @@ class LoginController extends Controller
         ]);
     }
 
+    public function verifyLoginCode(Request $request)
+    {
+        return response()->json(['message' => 'Not implemented'], 501);
+    }
+
     public function me()
     {
         return response()->json(auth()->user()->load('role', 'headquarter'));

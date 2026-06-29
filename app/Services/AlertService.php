@@ -16,7 +16,7 @@ class AlertService
         $thresholds = $this->getApplicableThresholds($stock);
 
         foreach ($thresholds as $threshold) {
-            $isBelow = $stock->quantity < $threshold->min_quantity;
+            $isBelow = $stock->sellable_quantity < $threshold->min_quantity;
 
             $existingAlert = StockAlert::where('stock_id', $stock->id)
                 ->where('threshold_id', $threshold->id)
@@ -28,7 +28,7 @@ class AlertService
                 StockAlert::create([
                     'stock_id'          => $stock->id,
                     'threshold_id'      => $threshold->id,
-                    'quantity_at_alert' => $stock->quantity,
+                    'quantity_at_alert' => $stock->sellable_quantity,
                     'status'            => 'active',
                 ]);
             }
