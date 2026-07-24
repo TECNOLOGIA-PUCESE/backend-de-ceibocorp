@@ -75,13 +75,12 @@ class UserController extends Controller
             'address' => 'sometimes|string|max:255',
             'email'     => 'sometimes|email|unique:users,email,' . $id,
             'password'  => 'sometimes|string|min:6',
+            'status'    => 'sometimes|in:active,inactive',
         ];
 
-        // Solo super_admin puede cambiar rol, sede y status
         if ($auth->isSuperAdmin()) {
             $rules['role_id']        = 'sometimes|exists:roles,id';
             $rules['headquarter_id'] = 'sometimes|nullable|exists:headquarters,id';
-            $rules['status']         = 'sometimes|in:active,inactive';
         }
 
         $validated = $request->validate($rules);
