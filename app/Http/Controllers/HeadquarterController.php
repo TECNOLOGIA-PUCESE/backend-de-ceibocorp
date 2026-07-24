@@ -31,6 +31,13 @@ class HeadquarterController extends Controller
         return $data;
     }
 
+    public function publicIndex()
+    {
+        return response()->json(
+            Headquarter::select('id', 'name')->get()
+        );
+    }
+
     public function index(Request $request)
     {
         $auth = auth()->user();

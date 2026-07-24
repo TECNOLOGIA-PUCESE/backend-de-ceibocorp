@@ -61,4 +61,17 @@ The Laravel framework is open-sourced software licensed under the [MIT license](
 ## 👤 Autor
 
 Desarrollado por **Andrés Carvajal Arias**  
-🔗 [github.com/Carvajalandre](https://github.com/Carvajalandre) 
+🔗 [github.com/Carvajalandre](https://github.com/Carvajalandre)
+
+## Configuración del servidor (php.ini)
+
+Las siguientes directivas deben ajustarse en `php.ini` para permitir la subida de imágenes desde el frontend:
+
+```ini
+upload_max_filesize = 10M
+post_max_size = 12M
+```
+
+**Razón**: la validación de Laravel permite archivos de hasta 5 MB (`max:5120`), pero el valor por defecto de `upload_max_filesize` es 2M. Sin este cambio, PHP rechaza el archivo antes de que Laravel lo procese, y la solicitud falla sin llegar al controller.
+
+**Cómo aplicar**: editar el `php.ini` que usa tu servidor PHP (verificar con `php --ini` cuál está activo) y reiniciar el servidor (`php artisan serve`). 

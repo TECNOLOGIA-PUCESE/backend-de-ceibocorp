@@ -21,6 +21,7 @@ use App\Http\Controllers\TransferImageController;
 Route::post('login',            [LoginController::class, 'login']);
 Route::post('login/verify',     [LoginController::class, 'verifyLoginCode']);
 Route::post('register',         [AuthCodeController::class, 'register']);
+Route::get('public/headquarters', [HeadquarterController::class, 'publicIndex']);
 Route::post('password/request', [AuthCodeController::class, 'requestPasswordReset']);
 Route::post('password/reset',   [AuthCodeController::class, 'resetPassword']);
 Route::post('verify/send',      [AuthCodeController::class, 'sendVerification']);

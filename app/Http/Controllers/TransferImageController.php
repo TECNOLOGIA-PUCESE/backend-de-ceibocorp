@@ -7,6 +7,7 @@ use App\Models\TransferImage;
 use Illuminate\Http\Request;
 use Cloudinary\Cloudinary;
 use Cloudinary\Configuration\Configuration;
+use Illuminate\Support\Facades\Log;
 
 class TransferImageController extends Controller
 {
@@ -66,29 +67,43 @@ class TransferImageController extends Controller
             'description' => 'nullable|string|max:255',
         ]);
 
-        $cloudinary = $this->getCloudinary();
-        $uploaded   = [];
+        $uploaded = [];
 
-        foreach ($request->file('images') as $image) {
-            $result = $cloudinary->uploadApi()->upload(
-                $image->getRealPath(),
-                [
-                    'folder'         => "plant-inventory/transfers/{$transferId}",
-                    'transformation' => [
-                        ['quality' => 'auto', 'fetch_format' => 'auto'],
-                    ],
-                ]
-            );
+        try {
+            $cloudinary = $this->getCloudinary();
 
-            $transferImage = TransferImage::create([
-                'transfer_id' => $transfer->id,
+            foreach ($request->file('images') as $image) {
+                $result = $cloudinary->uploadApi()->upload(
+                    $image->getRealPath(),
+                    [
+                        'folder'         => "plant-inventory/transfers/{$transferId}",
+                        'transformation' => [
+                            ['quality' => 'auto', 'fetch_format' => 'auto'],
+                        ],
+                    ]
+                );
+
+                $transferImage = TransferImage::create([
+                    'transfer_id' => $transfer->id,
+                    'user_id'     => $auth->id,
+                    'public_id'   => $result['public_id'],
+                    'url'         => $result['secure_url'],
+                    'description' => $request->input('description'),
+                ]);
+
+                $uploaded[] = $transferImage->load('user:id,name');
+            }
+        } catch (\Exception $e) {
+            Log::error('TransferImageController@store failed', [
+                'transfer_id' => $transferId,
                 'user_id'     => $auth->id,
-                'public_id'   => $result['public_id'],
-                'url'         => $result['secure_url'],
-                'description' => $request->input('description'),
+                'message'     => $e->getMessage(),
+                'trace'       => $e->getTraceAsString(),
             ]);
 
-            $uploaded[] = $transferImage->load('user:id,name');
+            return response()->json([
+                'message' => 'Error al subir imágenes: ' . $e->getMessage(),
+            ], 500);
         }
 
         return response()->json([
