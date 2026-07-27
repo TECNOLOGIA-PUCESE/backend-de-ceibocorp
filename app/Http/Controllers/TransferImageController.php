@@ -6,17 +6,16 @@ use App\Models\Transfer;
 use App\Models\TransferImage;
 use Illuminate\Http\Request;
 use Cloudinary\Cloudinary;
-use Cloudinary\Configuration\Configuration;
 
 class TransferImageController extends Controller
 {
     private function getCloudinary(): Cloudinary
     {
-        Configuration::instance([
+        return new Cloudinary([
             'cloud' => [
-                'cloud_name' => env('CLOUDINARY_CLOUD_NAME'),
-                'api_key'    => env('CLOUDINARY_API_KEY'),
-                'api_secret' => env('CLOUDINARY_API_SECRET'),
+                'cloud_name' => config('services.cloudinary.cloud_name', env('CLOUDINARY_CLOUD_NAME')),
+                'api_key'    => config('services.cloudinary.api_key', env('CLOUDINARY_API_KEY')),
+                'api_secret' => config('services.cloudinary.api_secret', env('CLOUDINARY_API_SECRET')),
             ],
             'url' => [
                 'secure' => true,
@@ -25,8 +24,6 @@ class TransferImageController extends Controller
                 'verify_ssl' => false,
             ],
         ]);
-
-        return new Cloudinary();
     }
 
     public function index($transferId)
