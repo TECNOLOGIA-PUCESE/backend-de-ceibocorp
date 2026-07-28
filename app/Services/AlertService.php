@@ -5,12 +5,14 @@ namespace App\Services;
 use App\Models\Stock;
 use App\Models\StockAlert;
 use App\Models\AlertThreshold;
+use App\Models\User;
+use App\Notifications\StockLowAlertNotification;
+use Illuminate\Support\Facades\Notification;
 
 class AlertService
 {
     public function evaluate(Stock $stock): void
     {
-        // Cargar relaciones necesarias para evaluar umbrales
         $stock->loadMissing('plantSize.plant.category');
 
         $thresholds = $this->getApplicableThresholds($stock);
@@ -24,23 +26,43 @@ class AlertService
                 ->first();
 
             if ($isBelow && !$existingAlert) {
-                // Crear alerta nueva
-                StockAlert::create([
+                $alert = StockAlert::create([
                     'stock_id'          => $stock->id,
                     'threshold_id'      => $threshold->id,
                     'quantity_at_alert' => $stock->sellable_quantity,
                     'status'            => 'active',
                 ]);
+
+                $this->notifyRecipients($alert, $stock, $threshold);
             }
 
             if (!$isBelow && $existingAlert) {
-                // Resolver alerta automáticamente
                 $existingAlert->update([
                     'status'      => 'resolved',
                     'resolved_at' => now(),
                 ]);
             }
         }
+    }
+
+    private function notifyRecipients(StockAlert $alert, Stock $stock, AlertThreshold $threshold): void
+    {
+        $hqId = $stock->headquarter_id;
+
+        $recipients = User::whereHas('role', fn ($q) => $q->where('name', 'super_admin'))
+            ->get()
+            ->merge(
+                User::whereHas('role', fn ($q) => $q->where('name', 'admin'))
+                    ->where('headquarter_id', $hqId)
+                    ->get()
+            )
+            ->unique('id');
+
+        if ($recipients->isEmpty()) {
+            return;
+        }
+
+        Notification::send($recipients, new StockLowAlertNotification($alert, $stock, $threshold));
     }
 
     private function getApplicableThresholds(Stock $stock): \Illuminate\Support\Collection
