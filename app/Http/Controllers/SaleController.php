@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\SendSaleReceiptEmail;
 use App\Models\Sale;
 use App\Models\Stock;
 use App\Models\SaleDetail;
@@ -146,6 +147,12 @@ class SaleController extends Controller
 
             return $sale;
         });
+
+        if (!empty($validated['customer_email'])) {
+            SendSaleReceiptEmail::dispatch(
+                $sale->load('user', 'headquarter', 'saleDetails.plantSize.plant')
+            );
+        }
 
         return response()->json(
             $sale->load('user', 'headquarter', 'saleDetails.plantSize.plant'),
