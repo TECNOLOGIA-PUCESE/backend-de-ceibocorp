@@ -59,6 +59,8 @@ class TransferController extends Controller
 
     public function index(Request $request)
     {
+        $auth = auth()->user();
+
         $query = Transfer::with(
             'fromHeadquarter',
             'toHeadquarter',
@@ -70,12 +72,20 @@ class TransferController extends Controller
             fn($q) => $q->where('status', $request->status)
         );
 
-        $query->when($request->headquarter_id,
-            fn($q) => $q->where(function ($q) use ($request) {
-                $q->where('from_headquarter_id', $request->headquarter_id)
-                  ->orWhere('to_headquarter_id', $request->headquarter_id);
-            })
-        );
+        // Non-super-admin users only see transfers related to their headquarter
+        if ($auth && !$auth->isSuperAdmin()) {
+            $query->where(function ($q) use ($auth) {
+                $q->where('from_headquarter_id', $auth->headquarter_id)
+                  ->orWhere('to_headquarter_id', $auth->headquarter_id);
+            });
+        } else {
+            $query->when($request->headquarter_id,
+                fn($q) => $q->where(function ($q) use ($request) {
+                    $q->where('from_headquarter_id', $request->headquarter_id)
+                      ->orWhere('to_headquarter_id', $request->headquarter_id);
+                })
+            );
+        }
 
         $query->when($request->date_from,
             fn($q) => $q->whereDate('created_at', '>=', $request->date_from)

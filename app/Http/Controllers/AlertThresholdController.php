@@ -7,11 +7,16 @@ use Illuminate\Http\Request;
 
 class AlertThresholdController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        return response()->json(
-            AlertThreshold::with('category', 'plantSize.plant', 'headquarter')->get()
+        $query = AlertThreshold::with('category', 'plantSize.plant', 'headquarter');
+
+        $query->when(
+            $request->headquarter_id,
+            fn($q) => $q->where('headquarter_id', $request->headquarter_id)
         );
+
+        return response()->json($query->get());
     }
 
     public function show($id)
