@@ -8,6 +8,7 @@ use App\Models\Stock;
 use App\Models\SaleDetail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use App\Services\AlertService;
 use App\Traits\Paginatable;
 
@@ -149,9 +150,13 @@ class SaleController extends Controller
         });
 
         if (!empty($validated['customer_email'])) {
-            SendSaleReceiptEmail::dispatch(
-                $sale->load('user', 'headquarter', 'saleDetails.plantSize.plant')
-            );
+            try {
+                SendSaleReceiptEmail::dispatch(
+                    $sale->load('user', 'headquarter', 'saleDetails.plantSize.plant')
+                );
+            } catch (\Throwable $e) {
+                Log::error("Error enviando recibo de venta #{$sale->id}: {$e->getMessage()}");
+            }
         }
 
         return response()->json(
