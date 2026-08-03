@@ -23,9 +23,16 @@ class StockAlertController extends Controller
         $query->when($request->status, fn($q) =>
             $q->where('status', $request->status)
         );
-        $query->when($request->headquarter_id, fn($q) =>
+
+        // Scoping por sede: los no super-admin solo ven alertas de su propia sede,
+        // sin importar el headquarter_id que envíen en el request.
+        $scopedHeadquarterId = $auth->isSuperAdmin()
+            ? $request->headquarter_id
+            : $auth->headquarter_id;
+
+        $query->when($scopedHeadquarterId, fn($q) =>
             $q->whereHas('stock', fn($s) =>
-                $s->where('headquarter_id', $request->headquarter_id)
+                $s->where('headquarter_id', $scopedHeadquarterId)
             )
         );
 

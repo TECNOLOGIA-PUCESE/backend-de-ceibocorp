@@ -15,7 +15,7 @@ class AlertService
     {
         $stock->loadMissing('plantSize.plant.category');
 
-        $thresholds = $this->getApplicableThresholds($stock);
+        $thresholds = $this->applicableThresholds($stock);
 
         foreach ($thresholds as $threshold) {
             $isBelow = $stock->sellable_quantity < $threshold->min_quantity;
@@ -65,7 +65,7 @@ class AlertService
         Notification::send($recipients, new StockLowAlertNotification($alert, $stock, $threshold));
     }
 
-    private function getApplicableThresholds(Stock $stock): \Illuminate\Support\Collection
+    public function applicableThresholds(Stock $stock): \Illuminate\Support\Collection
     {
         $categoryId  = $stock->plantSize?->plant?->category_id;
         $plantSizeId = $stock->plant_size_id;

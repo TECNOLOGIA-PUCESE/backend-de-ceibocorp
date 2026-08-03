@@ -18,11 +18,23 @@ class Stock extends Model
         'status',
     ];
 
-    protected $appends = ['sellable_quantity'];
+    protected $appends = ['sellable_quantity', 'alert_threshold'];
 
     public function getSellableQuantityAttribute()
     {
         return max(0, $this->quantity - $this->recovery_quantity);
+    }
+
+    /**
+     * Umbral más sensible que aplica a este stock (o null si no hay ninguno).
+     * Se usa para marcar alertas visuales en el inventario (ej: ⚠ 5/10 mín).
+     */
+    public function getAlertThresholdAttribute()
+    {
+        return app(\App\Services\AlertService::class)
+            ->applicableThresholds($this)
+            ->sortByDesc('min_quantity')
+            ->first();
     }
 
     public function plantSize()

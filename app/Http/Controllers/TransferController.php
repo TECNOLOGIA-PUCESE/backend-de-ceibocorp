@@ -59,6 +59,8 @@ class TransferController extends Controller
 
     public function index(Request $request)
     {
+        $auth = auth()->user();
+
         $query = Transfer::with(
             'fromHeadquarter',
             'toHeadquarter',
@@ -70,12 +72,18 @@ class TransferController extends Controller
             fn($q) => $q->where('status', $request->status)
         );
 
-        $query->when($request->headquarter_id,
-            fn($q) => $q->where(function ($q) use ($request) {
-                $q->where('from_headquarter_id', $request->headquarter_id)
-                  ->orWhere('to_headquarter_id', $request->headquarter_id);
-            })
-        );
+        // Scoping por sede: los no super-admin solo ven traslados de su propia sede,
+        // sin importar el headquarter_id que envíen en el request.
+        $scopedHeadquarterId = $auth->isSuperAdmin()
+            ? $request->headquarter_id
+            : $auth->headquarter_id;
+
+        if ($scopedHeadquarterId) {
+            $query->where(function ($q) use ($scopedHeadquarterId) {
+                $q->where('from_headquarter_id', $scopedHeadquarterId)
+                  ->orWhere('to_headquarter_id', $scopedHeadquarterId);
+            });
+        }
 
         $query->when($request->date_from,
             fn($q) => $q->whereDate('created_at', '>=', $request->date_from)
