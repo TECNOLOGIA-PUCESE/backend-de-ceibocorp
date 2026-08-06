@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: backend-de-ceibocorp
+    runtime: docker
+    branch: main
+    plan: free
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: sync

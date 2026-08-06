@@ -21,6 +21,7 @@ RUN apt-get update && apt-get install -y \
     libpq-dev \
     zip \
     curl \
+    gettext-base \
     && docker-php-ext-install pdo_mysql pdo_pgsql zip bcmath gd mbstring \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
@@ -78,5 +79,8 @@ CMD sh -c "\
     php artisan route:list && \
     echo '=== Iniciando PHP-FPM ===' && \
     php-fpm -D && \
+    echo '=== Configurando puerto de Nginx ===' && \
+    envsubst '\${PORT}' < /etc/nginx/sites-enabled/default > /tmp/nginx-default.conf && \
+    mv /tmp/nginx-default.conf /etc/nginx/sites-enabled/default && \
     echo '=== Iniciando Nginx ===' && \
     nginx -g 'daemon off;'"
