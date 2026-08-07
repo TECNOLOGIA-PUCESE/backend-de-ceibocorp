@@ -15,3 +15,7 @@ services:
         value: database
       - key: QUEUE_CONNECTION
         value: sync
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: MAIL_TIMEOUT
+        value: "30"
