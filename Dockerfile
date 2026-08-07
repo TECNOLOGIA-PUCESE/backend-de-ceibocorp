@@ -76,7 +76,7 @@ CMD sh -c "\
     echo '=== Probando conexión a BD ===' && \
     php artisan migrate --force || echo 'Error en migraciones (puede ser normal si ya están aplicadas)' && \
     echo '=== Sembrando BD si está vacía ===' && \
-    php artisan tinker --execute='if (!App\Models\User::exists()) { Illuminate\Support\Facades\Artisan::call("db:seed", ["--force" => true]); }' || echo 'BD ya sembrada, se omite' && \
+    php artisan db:seed-if-empty || echo 'Error sembrando BD' && \
     echo '=== Verificando rutas ===' && \
     php artisan route:list && \
     echo '=== Iniciando PHP-FPM ===' && \
