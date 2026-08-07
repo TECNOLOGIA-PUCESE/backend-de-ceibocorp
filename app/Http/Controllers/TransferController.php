@@ -219,7 +219,7 @@ class TransferController extends Controller
 
             'decision'  => 'required_if:status,damaged|nullable|in:accept,reject',
 
-            'images'    => $needsImages ? 'required|array|min:1' : 'nullable|array',
+            'images'    => 'nullable|array',
             'images.*'  => 'image|max:10240',
 
             'details'      => $needsDetails ? 'required|array|min:1' : 'nullable|array',
