@@ -18,43 +18,6 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\TransferImageController;
 
 // ─── Públicas ─────────────────────────────────────────────────────────────────
-Route::get('debug/connectivity', function () {
-    $targets = [
-        'smtp.gmail.com:587',
-        'smtp.gmail.com:465',
-        gethostbyname('smtp.gmail.com') . ':587',
-        gethostbyname('smtp.gmail.com') . ':465',
-        'smtp-relay.brevo.com:587',
-        'smtp.sendgrid.net:587',
-        'in-v3.mailjet.com:587',
-        'api.resend.com:443',
-        'api.brevo.com:443',
-        'api.sendgrid.com:443',
-        'api.mailjet.com:443',
-    ];
-
-    $results = [];
-
-    foreach ($targets as $target) {
-        $errno = 0;
-        $errstr = '';
-        $conn = @stream_socket_client($target, $errno, $errstr, 5, STREAM_CLIENT_CONNECT);
-
-        $results[$target] = $conn
-            ? ['ok' => true]
-            : ['ok' => false, 'error' => $errstr];
-
-        if ($conn) {
-            fclose($conn);
-        }
-    }
-
-    return response()->json([
-        'gmail_ipv4' => gethostbyname('smtp.gmail.com'),
-        'results'    => $results,
-    ]);
-});
-
 Route::post('login',            [LoginController::class, 'login']);
 Route::post('login/verify',     [LoginController::class, 'verifyLoginCode']);
 Route::post('register',         [AuthCodeController::class, 'register']);
