@@ -41,6 +41,7 @@ Route::middleware('auth.custom')->group(function () {
     Route::apiResource('plant-sizes', PlantSizeController::class);
     Route::apiResource('stocks',      StockController::class);
     Route::apiResource('sales',       SaleController::class)->except(['update']);
+    Route::get('sales/{sale}/receipt-pdf', [SaleController::class, 'receiptPdf']);
 
     Route::apiResource('headquarters', HeadquarterController::class);
     Route::get('headquarters/{headquarter}/stocks', [StockController::class,  'indexByHeadquarter']);

@@ -6,6 +6,7 @@ use App\Jobs\SendSaleReceiptEmail;
 use App\Models\Sale;
 use App\Models\Stock;
 use App\Models\SaleDetail;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -46,6 +47,20 @@ class SaleController extends Controller
         return response()->json(
             Sale::with('user', 'headquarter', 'saleDetails.plantSize.plant')->findOrFail($id)
         );
+    }
+
+    public function receiptPdf(Request $request, $id)
+    {
+        $sale = Sale::with('user', 'headquarter', 'saleDetails.plantSize.plant')->findOrFail($id);
+
+        $pdf = Pdf::loadView('pdf.sale-receipt', [
+            'sale'       => $sale,
+            'details'    => $sale->saleDetails->load('plantSize.plant'),
+            'seller'     => $sale->user,
+            'headquarter' => $sale->headquarter,
+        ]);
+
+        return $pdf->stream("recibo-ceibocorp-{$sale->id}.pdf");
     }
 
     public function store(Request $request)
