@@ -48,6 +48,9 @@ return [
             'timeout' => env('MAIL_TIMEOUT', 30),
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
             'stream'       => [        // ← DENTRO del smtp, no separado
+                'socket' => [
+                    'bindto' => '0.0.0.0:0',
+                ],
                 'ssl' => [
                     'allow_self_signed' => true,
                     'verify_peer'       => false,
