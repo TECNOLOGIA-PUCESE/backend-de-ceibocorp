@@ -27,6 +27,10 @@ Route::get('debug/connectivity', function () {
         'smtp-relay.brevo.com:587',
         'smtp.sendgrid.net:587',
         'in-v3.mailjet.com:587',
+        'api.resend.com:443',
+        'api.brevo.com:443',
+        'api.sendgrid.com:443',
+        'api.mailjet.com:443',
     ];
 
     $results = [];
