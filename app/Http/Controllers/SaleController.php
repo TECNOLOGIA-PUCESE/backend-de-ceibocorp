@@ -151,7 +151,7 @@ class SaleController extends Controller
 
         if (!empty($validated['customer_email'])) {
             try {
-                SendSaleReceiptEmail::dispatch(
+                SendSaleReceiptEmail::dispatchAfterResponse(
                     $sale->load('user', 'headquarter', 'saleDetails.plantSize.plant')
                 );
             } catch (\Throwable $e) {
