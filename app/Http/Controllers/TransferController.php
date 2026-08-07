@@ -248,21 +248,18 @@ class TransferController extends Controller
             ? 'canceled'
             : $newStatus;
 
-        // ── Transiciones válidas ──────────────────────────────────────────────
-        $validTransitions = [
-            'pending'      => ['approved', 'rejected', 'canceled'],
-            'approved'     => ['in_transport', 'canceled'],
-            'in_transport' => ['completed', 'canceled', 'damaged', 'partial'],
-        ];
-
-        if (
-            !isset($validTransitions[$currentStatus]) ||
-            !in_array($newStatus, $validTransitions[$currentStatus])
-        ) {
+        // ── Transición libre ──────────────────────────────────────────────────
+        // Se permite fijar cualquier estado válido desde cualquier estado actual.
+        // Solo se evita re-aplicar el mismo estado (evita duplicar efectos de stock).
+        if ($newStatus === $currentStatus) {
             return response()->json([
-                'message' => "No se puede pasar de '{$currentStatus}' a '{$newStatus}'"
+                'message' => "El traslado ya está en el estado '{$currentStatus}'"
             ], 422);
         }
+
+        // Estados en los que ya se aplicaron efectos de stock (evitar doble conteo)
+        $alreadyReturned = in_array($currentStatus, ['canceled', 'rejected', 'returned', 'failed_delivery']);
+        $alreadyReceived = in_array($currentStatus, ['completed', 'partial', 'damaged']);
 
         // ── Validación extra de cantidades para damaged+accept ────────────────
         if ($newStatus === 'damaged' && $decision === 'accept') {
@@ -294,34 +291,10 @@ class TransferController extends Controller
         }
 
         // ── Permisos por rol ──────────────────────────────────────────────────
-        if (!$auth->isSuperAdmin()) {
-            if (
-                $newStatus === 'canceled' &&
-                !in_array($auth->headquarter_id, [
-                    $transfer->from_headquarter_id,
-                    $transfer->to_headquarter_id,
-                ])
-            ) {
-                return response()->json(['message' => 'Solo la sede origen o destino pueden cancelar'], 403);
-            }
-
-            if (
-                in_array($newStatus, ['approved', 'rejected', 'in_transport']) &&
-                $auth->headquarter_id !== $transfer->from_headquarter_id
-            ) {
-                return response()->json([
-                    'message' => 'Solo la sede origen puede aprobar, rechazar o despachar'
-                ], 403);
-            }
-
-            if (
-                in_array($newStatus, ['completed', 'damaged', 'partial']) &&
-                $auth->headquarter_id !== $transfer->to_headquarter_id
-            ) {
-                return response()->json([
-                    'message' => 'Solo la sede destino puede confirmar la recepción o reportar daños/faltantes'
-                ], 403);
-            }
+        // Cualquier administrador o superadmin puede fijar cualquier estado en
+        // cualquier traslado, independientemente de la sede.
+        if (!$auth->isSuperAdmin() && !$auth->isAdmin()) {
+            return response()->json(['message' => 'Solo administradores pueden cambiar el estado del traslado'], 403);
         }
 
         // ── Actualización de Estado ──────────────────────────────────────────
@@ -332,7 +305,11 @@ class TransferController extends Controller
 
                 // 2) Cancelación o Rechazo → devolver TODO el stock a sede origen
                 // (Ya que el stock se descontó al crear el traslado en 'store')
-                if (in_array($effectiveStatus, ['canceled', 'rejected', 'returned', 'failed_delivery'])) {
+                // Guard: solo si el estado actual no ya devolvió el stock.
+                if (
+                    !$alreadyReturned &&
+                    in_array($effectiveStatus, ['canceled', 'rejected', 'returned', 'failed_delivery'])
+                ) {
                     foreach ($transfer->details as $detail) {
                         $stock = Stock::where('plant_size_id', $detail->plant_size_id)
                             ->where('headquarter_id', $transfer->from_headquarter_id)
@@ -359,7 +336,9 @@ class TransferController extends Controller
                 }
 
                 // 3) Recepción en sede destino (completed / partial / damaged+accept)
+                // Guard: solo si el estado actual aún no aplicó la recepción.
                 if (
+                    !$alreadyReceived &&
                     in_array($newStatus, ['completed', 'partial', 'damaged']) &&
                     $effectiveStatus !== 'canceled'
                 ) {
