@@ -117,7 +117,18 @@ class SaleController extends Controller
                     ->first();
 
                 if (!$stock || $stock->sellable_quantity < $detail['quantity']) {
-                    abort(422, "Stock insuficiente para plant_size_id {$detail['plant_size_id']}");
+                    if (!$stock) {
+                        $other = Stock::with('plantSize.plant')->where('plant_size_id', $detail['plant_size_id'])->first();
+                        $ps = $other?->plantSize;
+                        $label = trim("{$ps?->plant?->name} {$ps?->size_name}") ?: "plant_size {$detail['plant_size_id']}";
+                        $hq = \App\Models\Headquarter::find($headquarterId);
+                        $hqName = $hq?->name ?? "sede {$headquarterId}";
+                        abort(422, "No hay stock de {$label} en {$hqName}");
+                    }
+                    $ps = $stock->plantSize;
+                    $label = trim("{$ps?->plant?->name} {$ps?->size_name}") ?: "plant_size {$detail['plant_size_id']}";
+                    $hqName = $stock->headquarter?->name ?? 'la sede';
+                    abort(422, "Stock insuficiente de {$label} en {$hqName} (vendibles: {$stock->sellable_quantity})");
                 }
 
                 $quantityBefore = $stock->quantity;
